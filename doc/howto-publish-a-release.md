@@ -30,11 +30,9 @@ Test everything
 
 Make a release commit
 ---------------------
-* [ ] Update the number in the `README`
-* [ ] Update `__version__` and `__release__` in `ranger/__init__.py`
-* [ ] Update `__version__` in `ranger/ext/rifle.py`
-* [ ] `make man`
-* [ ] Write changelog entry
+* [ ] Run `make release VERSION=X.Y.Z` (updates `ranger/__init__.py`,
+      `README.md`, and regenerates man pages)
+* [ ] Write changelog entry in `CHANGELOG.md`
 * [ ] Think of a witty commit message
 * [ ] Commit
 * [ ] Tag the signed release with `git tag -as vX.Y.Z`, using the same
@@ -71,6 +69,10 @@ Announce the update
 * [ ] To the mailing list
 * [ ] In the arch linux forum
 
-Change back to before
----------------------
-* [ ] Change `__release__` in `ranger/__init__.py` back to `False`
+Post-release
+------------
+* [ ] On `master`, run `make bump_dev_version TAG=vX.Y.Z` and commit (bumps
+      `__version__` to `X.Y.Z.post0.dev0`; CI can invoke this same target on
+      tag push)
+* [ ] If the release was cut from `stable` instead of `master`, copy the
+      `README.md` and `CHANGELOG.md` changes to `master`

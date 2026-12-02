@@ -17,6 +17,7 @@ Example usage:
 from __future__ import (absolute_import, division, print_function)
 
 from contextlib import contextmanager
+import io
 import os.path
 import re
 import shlex
@@ -24,7 +25,28 @@ from subprocess import CalledProcessError, PIPE, Popen
 import sys
 
 
-__version__ = 'rifle 1.9.4'
+def _get_version():
+    try:
+        from ranger import __version__ as ranger_version
+        return 'rifle {0}'.format(ranger_version)
+    except ImportError:
+        pass
+    init_path = os.path.normpath(
+        os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '__init__.py')
+    )
+    if os.path.isfile(init_path):
+        try:
+            with io.open(init_path, "r", encoding="utf-8") as fobj:
+                for line in fobj:
+                    match = re.match(r"^__version__\s*=\s*['\"]([^'\"]+)['\"]", line)
+                    if match:
+                        return 'rifle {0}'.format(match.group(1))
+        except OSError:
+            pass
+    return 'rifle unknown'
+
+
+__version__ = _get_version()
 
 # Options and constants that a user might want to change:
 DEFAULT_PAGER = 'less'

@@ -2,7 +2,7 @@
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
 NAME = ranger
-VERSION = $(shell grep -m 1 -o '[0-9]\+\(\.\S\+\)\+' README.md)
+VERSION = $(shell sed -n "s/^__version__ = '\([^']*\)'/\1/p" ranger/__init__.py)
 NAME_RIFLE = rifle
 VERSION_RIFLE = $(VERSION)
 SNAPSHOT_NAME ?= $(NAME)-$(VERSION)-$(shell git rev-parse HEAD | cut -b 1-8).tar.gz
@@ -50,6 +50,8 @@ help:
 	@echo 'make man:             Compile the manpage with "pod2man"'
 	@echo 'make manhtml:         Compile the html manpage with "pod2html"'
 	@echo 'make snapshot:        Create a tar.gz of the current git revision'
+	@echo 'make release:         Prepare release files (VERSION=X.Y.Z)'
+	@echo 'make bump_dev_version: Bump master __version__ after tag (TAG=vX.Y.Z)'
 	@echo 'make test:            Test everything'
 	@echo 'make test_pylint:     Test using pylint'
 	@echo 'make test_flake8:     Test using flake8'
@@ -158,11 +160,21 @@ cleandoc:
 snapshot:
 	git archive --prefix='$(NAME)-$(VERSION)/' --format=tar HEAD | gzip > $(SNAPSHOT_NAME)
 
+release:
+	@test "$(origin VERSION)" = "command line" || { echo "Usage: make release VERSION=X.Y.Z" >&2; exit 1; }
+	sed -i "s/^__version__ = '[^']*'/__version__ = '$(VERSION)'/" ranger/__init__.py
+	sed -i "s/^Ranger [0-9][^ ]*/Ranger $(VERSION)/" README.md
+	$(MAKE) -B man VERSION="$(VERSION)"
+
+bump_dev_version:
+	@test -n "$(TAG)" || { echo "Usage: make bump_dev_version TAG=vX.Y.Z" >&2; exit 1; }
+	$(PYTHON) doc/tools/bump_dev_version.py "$(TAG)"
+
 dist: snapshot
 
 todo:
 	@grep --color -Ion '\(TODO\|XXX\).*' -r ranger
 
-.PHONY: clean cleandoc compile default dist doc help install man manhtml \
-	options snapshot test test_pylint test_flake8 test_doctest test_pytest \
-	test_other todo pypi_sdist
+.PHONY: bump_dev_version clean cleandoc compile default dist doc help install \
+	man manhtml options release snapshot test test_pylint test_flake8 \
+	test_doctest test_pytest test_other todo pypi_sdist
