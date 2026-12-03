@@ -1723,6 +1723,11 @@ Alias for \f(CW\*(C`setinpath\*(C'\fR.
 .IP "shell [\-\fIflags\fR] \fIcommand\fR" 2
 .IX Item "shell [-flags] command"
 Run a shell command.  \fIflags\fR are discussed in their own section.
+.Sp
+After the command, type a space and press \fBTab\fR to insert the current
+selection. Ranger inserts the shell-escaped name for a single file or
+directory. If several items are marked, it inserts the \f(CW%s\fR macro, which
+expands to the selected names when the command runs.
 .IP "source \fIfilename\fR" 2
 .IX Item "source filename"
 Reads commands from a file and executes them in the ranger console.
