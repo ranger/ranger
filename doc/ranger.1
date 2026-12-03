@@ -111,6 +111,10 @@ Omitting this is equivalent to providing the current directory.
 Activate the debug mode: Whenever an error occurs, ranger will exit and print a
 full traceback.  The default behavior is to merely print the name of the
 exception in the statusbar/log and try to keep running.
+.Sp
+Use this option when diagnosing a problem. It disables ranger's usual
+interrupt handler, so \fBCtrl-C\fR exits ranger in debug mode. Python assertion
+checks are controlled separately by \f(CW\*(C`PYTHONOPTIMIZE\*(C'\fR.
 .IP "\fB\-c\fR, \fB\-\-clean\fR" 14
 .IX Item "-c, --clean"
 Activate the clean mode:  ranger will not access or create any configuration

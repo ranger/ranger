@@ -79,6 +79,10 @@ Activate the debug mode: Whenever an error occurs, ranger will exit and print a
 full traceback.  The default behavior is to merely print the name of the
 exception in the statusbar/log and try to keep running.
 
+Use this option when diagnosing a problem. It disables ranger's usual
+interrupt handler, so B<Ctrl-C> exits ranger in debug mode. Python assertion
+checks are controlled separately by C<PYTHONOPTIMIZE>.
+
 =item B<-c>, B<--clean>
 
 Activate the clean mode:  ranger will not access or create any configuration
