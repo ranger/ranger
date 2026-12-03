@@ -1960,6 +1960,11 @@ Alias for C<setinpath>.
 
 Run a shell command.  I<flags> are discussed in their own section.
 
+After the command, type a space and press B<Tab> to insert the current
+selection. Ranger inserts the shell-escaped name for a single file or
+directory. If several items are marked, it inserts the C<%s> macro, which
+expands to the selected names when the command runs.
+
 =item source I<filename>
 
 Reads commands from a file and executes them in the ranger console.
