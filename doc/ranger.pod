@@ -2113,6 +2113,14 @@ script.
 
 Contains a list of commands that have been previously typed in.
 
+=item tabs
+
+Contains paths for tabs saved on exit when C<save_tabs_on_exit> is enabled.
+Ranger restores them when started without directory arguments. The file is
+stored in F<~/.local/share/ranger/tabs> by default,
+F<$XDG_DATA_HOME/ranger/tabs> if C<XDG_DATA_HOME> is set, or in the
+directory given by B<--datadir>.
+
 =item tagged
 
 Contains a list of tagged files. The syntax is /^(.:)?(.*)$/ where the first
