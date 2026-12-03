@@ -1849,6 +1849,13 @@ script.
 .IP history 10
 .IX Item "history"
 Contains a list of commands that have been previously typed in.
+.IP tabs 10
+.IX Item "tabs"
+Contains paths for tabs saved on exit when \f(CW\*(C`save_tabs_on_exit\*(C'\fR is enabled.
+Ranger restores them when started without directory arguments. The file is
+stored in \fI~/.local/share/ranger/tabs\fR by default,
+\&\fR\f(CI$XDG_DATA_HOME\fR\fI/ranger/tabs\fR if \f(CW\*(C`XDG_DATA_HOME\*(C'\fR is set, or in the
+directory given by \fB\-\-datadir\fR.
 .IP tagged 10
 .IX Item "tagged"
 Contains a list of tagged files. The syntax is /^(.:)?(.*)$/ where the first
