@@ -1,0 +1,50 @@
+name: Post-release dev version bump
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*.[0-9]*.[0-9]*'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump-master-dev-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Bump __version__ on master if needed
+        id: bump
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          pip install -q packaging
+          python3 doc/tools/bump_dev_version.py "${TAG_NAME}"
+      - name: Create post-release PR
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ steps.bump.outputs.tag }}
+          NEXT_DEV: ${{ steps.bump.outputs.next_dev }}
+        run: |
+          BRANCH="chore/post-release-${TAG_NAME}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${BRANCH}"
+          git add ranger/__init__.py
+          git commit -m "Bump master version to ${NEXT_DEV} after ${TAG_NAME}"
+          git push --force-with-lease origin "${BRANCH}"
+          if ! gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number' | grep -q .; then
+            gh pr create \
+              --base master \
+              --head "${BRANCH}" \
+              --title "Bump master version to ${NEXT_DEV}" \
+              --body "Automated post-release bump following tag \`${TAG_NAME}\`."
+          fi
