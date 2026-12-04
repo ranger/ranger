@@ -800,14 +800,14 @@ class trash(Command):
     escape_macros_for_shell = True
 
     def execute(self):
-        import shlex
         from functools import partial
+        from ranger.ext.shell_escape import shell_split
 
         def is_directory_with_files(path):
             return os.path.isdir(path) and not os.path.islink(path) and len(os.listdir(path)) > 0
 
         if self.rest(1):
-            file_names = shlex.split(self.rest(1))
+            file_names = shell_split(self.rest(1))
             files = self.fm.get_filesystem_objects(file_names)
             if files is None:
                 return
