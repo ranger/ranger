@@ -3,6 +3,20 @@ Colorschemes
 
 This text explains colorschemes and how they work.
 
+Install and enable a colorscheme
+--------------------------------
+
+To try a built-in colorscheme, type `:set colorscheme jungle` in ranger.
+To keep it on startup, add `set colorscheme jungle` to
+`~/.config/ranger/rc.conf`. You can create that file if it does not exist.
+
+For a custom scheme, create `~/.config/ranger/colorschemes/` and copy the
+scheme's Python file there. For example, copy the built-in
+[`jungle.py`](../ranger/colorschemes/jungle.py) as `mytheme.py`, then put
+`set colorscheme mytheme` in `rc.conf`. Use the filename without `.py`.
+If you set `$XDG_CONFIG_HOME` or use `--confdir`, use that ranger configuration
+directory instead.
+
 Context Tags
 ------------
 
@@ -106,21 +120,6 @@ files), you will need to dig into the source code, perhaps add a custom tag and
 modify the draw-method of the widget to use that tag.
 
 Run `tc_colorscheme` to check if your colorschemes are valid.
-
-Specify a Colorscheme
----------------------
-
-Colorschemes are searched for in these directories:
-
-- `~/.config/ranger/colorschemes/`
-- `/path/to/ranger/colorschemes/`
-
-To specify which colorscheme to use, change the option `colorscheme` in your
-rc.conf: `set colorscheme default`.
-
-This means, use the colorscheme contained in either
-`~/.config/ranger/colorschemes/default.py` or
-`/path/to/ranger/colorschemes/default.py`.
 
 Adapt a colorscheme
 -------------------
