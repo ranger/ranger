@@ -49,7 +49,7 @@ def _trash_env(tmpdir, monkeypatch):
     trashed = []
     fm.execute_file = lambda files, **kw: trashed.append(([f.path for f in files], kw))
 
-    return _Env(fm, str(home), str(home_file), str(work), str(tilde), trashed)
+    return _Env(fm, str(home), str(home_file), work, str(tilde), trashed)
 
 
 def test_group_paths_by_dirname_does_not_expand_tilde(tmpdir, monkeypatch):
@@ -93,6 +93,41 @@ def test_get_filesystem_objects_missing_parent_dir_notifies(env):
     notifications = []
     env.fm.notify = lambda msg, bad=False: notifications.append((msg, bad))
 
-    missing = os.path.join(env.work, "no_such_dir", "missing.txt")
+    missing = str(env.work.join("no_such_dir", "missing.txt"))
     assert env.fm.get_filesystem_objects([missing]) is None
     assert notifications == [("Error: No such file or directory: missing.txt", True)]
+
+
+@pytest.mark.parametrize("line,expected", [
+    ("trash ", r"trash \~ "),
+    ("delete ", r"delete \~ "),
+    ("shell rm ", r"shell rm \~ "),
+])
+def test_shell_commands_tab_escapes_literal_tilde(env, line, expected):
+    cmd = env.fm.commands.get_command(line.split()[0])(line)
+    assert cmd.tab(1) == expected
+
+
+def test_trash_tab_escapes_spaces(env):
+    env.work.ensure("my file.txt")
+    trash_cls = env.fm.commands.get_command("trash")
+    assert trash_cls("trash my").tab(1) == r"trash my\ file.txt"
+
+
+def test_trash_tab_on_tilde_trashes_literal_tilde(env):
+    trash_cls = env.fm.commands.get_command("trash")
+    completed = trash_cls("trash ").tab(1)
+    assert completed == r"trash \~ "
+
+    env.fm.execute_console(completed)
+    assert env.trashed == [([env.tilde], {"label": "trash"})]
+
+
+def test_trash_tab_completion_nested_paths(env):
+    env.work.ensure("my dir", "nested file.txt")
+    trash_cls = env.fm.commands.get_command("trash")
+
+    assert trash_cls("trash my").tab(1) == r"trash my\ dir/"
+    assert trash_cls(r"trash my\ dir/n").tab(1) == r"trash my\ dir/nested\ file.txt"
+    assert trash_cls("trash ~/k").tab(1) == "trash " + env.home_file
+    assert trash_cls(r"trash first my\ dir/n").tab(1) == r"trash first my\ dir/nested\ file.txt"

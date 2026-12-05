@@ -10,7 +10,7 @@ import shlex
 
 
 META_CHARS = (' ', "'", '"', '`', '&', '|', ';', '#',
-              '$', '!', '(', ')', '[', ']', '<', '>', '\t')
+              '$', '!', '(', ')', '[', ']', '<', '>', '\t', '~')
 UNESCAPABLE = set(map(chr, list(range(9)) + list(range(10, 32)) + list(range(127, 256))))
 # pylint: disable=consider-using-dict-comprehension
 # COMPAT Dictionary comprehensions didn't exist before 2.7

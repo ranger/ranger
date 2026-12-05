@@ -12,6 +12,7 @@ import ranger
 from ranger import MACRO_DELIMITER, MACRO_DELIMITER_ESC
 from ranger.core.shared import FileManagerAware
 from ranger.ext.lazy_property import lazy_property
+from ranger.ext.shell_escape import shell_escape, shell_split
 from ranger.api import LinemodeBase, hook_init, hook_ready, register_linemode  # COMPAT
 
 
@@ -20,6 +21,28 @@ __all__ = ['Command', 'LinemodeBase', 'hook_init', 'hook_ready', 'register_linem
 
 _SETTINGS_RE = re.compile(r'^\s*([^\s]+?)=(.*)$')
 _ALIAS_LINE_RE = re.compile(r'(\s+)')
+
+
+def _split_last_arg(line):
+    """Split line into (prefix, last_arg) at the last unescaped space."""
+    split_at = 0
+    quote = None
+    escaped = False
+    for i, char in enumerate(line):
+        if escaped:
+            escaped = False
+        elif quote:
+            if char == quote:
+                quote = None
+            elif char == '\\' and quote == '"':
+                escaped = True
+        elif char == '\\':
+            escaped = True
+        elif char in ("'", '"'):
+            quote = char
+        elif char == ' ':
+            split_at = i + 1
+    return line[:split_at], line[split_at:]
 
 
 def _command_init(cls):
@@ -368,6 +391,32 @@ class Command(FileManagerAware):
             # more than one result. append no slash, so the user can
             # manually type in the slash to advance into that directory
             return (self.start(1) + join(rel_dirname, name) for name in names)
+
+    def _tab_escaped_paths(self):
+        """Tab-complete shell-escaped paths for the last argument."""
+        prefix, word = _split_last_arg(self.line)
+        if not word:
+            selection = self.fm.thistab.get_selection()
+            if not selection:
+                return None
+            return prefix + ' '.join(fobj.shell_escaped_basename for fobj in selection) + ' '
+
+        try:
+            tokens = shell_split(word)
+            decoded = tokens[0] if tokens else ''
+            dir_part, base_prefix = os.path.split(decoded)
+            search_dir = os.path.join(self.fm.thisdir.path, dir_part)
+            names = sorted(name for name in os.listdir(search_dir)
+                           if name.startswith(base_prefix))
+        except (ValueError, OSError):
+            return None
+
+        if not names:
+            return None
+        if len(names) == 1:
+            slash = '/' if os.path.isdir(os.path.join(search_dir, names[0])) else ''
+            return prefix + shell_escape(os.path.join(dir_part, names[0])) + slash
+        return (prefix + shell_escape(os.path.join(dir_part, name)) for name in names)
 
     def _tab_through_executables(self):
         from ranger.ext.get_executables import get_executables
