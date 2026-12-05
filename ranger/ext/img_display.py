@@ -5,8 +5,6 @@
 # Author: Lloyd Park, 2026
 
 # pylint: disable=too-many-lines
-
-# pylint: disable=too-many-lines
 """Interface for drawing images into the console
 
 This module provides functions to draw images in the terminal using supported
