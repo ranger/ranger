@@ -325,21 +325,10 @@ class shell(Command):
             command = self.rest(1)
         start = self.line[0:len(self.line) - len(command)]
 
-        try:
-            position_of_last_space = command.rindex(" ")
-        except ValueError:
+        if ' ' not in command:
             return (start + program + ' ' for program
                     in get_executables() if program.startswith(command))
-        if position_of_last_space == len(command) - 1:
-            selection = self.fm.thistab.get_selection()
-            if len(selection) == 1:
-                return self.line + selection[0].shell_escaped_basename + ' '
-            return self.line + '%s '
-
-        before_word, start_of_word = self.line.rsplit(' ', 1)
-        return (before_word + ' ' + file.shell_escaped_basename
-                for file in self.fm.thisdir.files or []
-                if file.shell_escaped_basename.startswith(start_of_word))
+        return self._tab_escaped_paths()
 
 
 class open_with(Command):
@@ -774,7 +763,7 @@ class delete(Command):
             self.fm.delete(files)
 
     def tab(self, tabnum):
-        return self._tab_directory_content()
+        return self._tab_escaped_paths()
 
     def _question_callback(self, files, answer):
         if answer.lower() == 'y':
@@ -800,14 +789,14 @@ class trash(Command):
     escape_macros_for_shell = True
 
     def execute(self):
-        import shlex
         from functools import partial
+        from ranger.ext.shell_escape import shell_split
 
         def is_directory_with_files(path):
             return os.path.isdir(path) and not os.path.islink(path) and len(os.listdir(path)) > 0
 
         if self.rest(1):
-            file_names = shlex.split(self.rest(1))
+            file_names = shell_split(self.rest(1))
             files = self.fm.get_filesystem_objects(file_names)
             if files is None:
                 return
@@ -840,7 +829,7 @@ class trash(Command):
             self._trash_files_catch_arg_list_error(files)
 
     def tab(self, tabnum):
-        return self._tab_directory_content()
+        return self._tab_escaped_paths()
 
     def _question_callback(self, files, answer):
         if answer.lower() == 'y':
@@ -948,10 +937,10 @@ class console(Command):
                 pass
         elif self.arg(1)[0:2] == '-s':
             command = self.rest(3)
-            sentinel = self.arg(2)
-            pos = command.find(sentinel)
+            separator = self.arg(2)
+            pos = command.find(separator)
             if pos != -1:
-                command = command.replace(sentinel, '', 1)
+                command = command.replace(separator, '', 1)
                 position = pos
         self.fm.open_console(command, position=position)
 
