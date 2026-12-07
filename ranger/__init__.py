@@ -16,30 +16,28 @@ from sys import version_info
 
 # Version helper
 def version_helper():
-    if __release__:
-        version_string = 'ranger {0}'.format(__version__)
-    else:
-        import subprocess
-        version_string = 'ranger-master {0}'
-        try:
-            with subprocess.Popen(
-                ["git", "describe"],
-                universal_newlines=True,
-                cwd=RANGERDIR,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            ) as git_describe:
-                (git_description, _) = git_describe.communicate()
-            version_string = version_string.format(git_description.strip('\n'))
-        except (OSError, subprocess.CalledProcessError, AttributeError):
-            version_string = version_string.format(__version__)
-    return version_string
+    if 'dev' not in __version__:
+        return 'ranger {0}'.format(__version__)
+    import subprocess
+    try:
+        with subprocess.Popen(
+            ["git", "rev-parse", "--short", "HEAD"],
+            universal_newlines=True,
+            cwd=RANGERDIR,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        ) as git_rev:
+            (git_hash, _) = git_rev.communicate()
+        if git_rev.returncode == 0 and git_hash.strip():
+            return 'ranger {0}+g{1}'.format(__version__, git_hash.strip())
+    except (OSError, subprocess.CalledProcessError, AttributeError):
+        pass
+    return 'ranger {0}'.format(__version__)
 
 
 # Information
 __license__ = 'GPL3'
-__version__ = '1.9.4'
-__release__ = False
+__version__ = '1.9.4.post0.dev0'
 __author__ = __maintainer__ = 'Roman Zimbelmann'
 __email__ = 'hut@hut.pm'
 
