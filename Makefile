@@ -175,6 +175,6 @@ dist: snapshot
 todo:
 	@grep --color -Ion '\(TODO\|XXX\).*' -r ranger
 
-.PHONY: bump_dev_version clean cleandoc compile default dist doc help install \
-	man manhtml options release snapshot test test_pylint test_flake8 \
-	test_doctest test_pytest test_other todo pypi_sdist
+.PHONY: clean cleandoc compile default dist doc help install man manhtml \
+	options snapshot test test_pylint test_flake8 test_doctest test_pytest \
+	test_other todo pypi_sdist release bump_dev_version

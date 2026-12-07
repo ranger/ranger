@@ -69,10 +69,10 @@ Announce the update
 * [ ] To the mailing list
 * [ ] In the arch linux forum
 
-Post-release
-------------
-* [ ] On `master`, run `make bump_dev_version TAG=vX.Y.Z` and commit (bumps
-      `__version__` to `X.Y.Z.post0.dev0`; CI can invoke this same target on
-      tag push)
-* [ ] If the release was cut from `stable` instead of `master`, copy the
-      `README.md` and `CHANGELOG.md` changes to `master`
+Post-release (on `master`)
+--------------------------
+* [ ] Update `README.md` and `CHANGELOG.md` on `master` with the new release
+      (if not already merged from `stable`)
+* [ ] Run `make bump_dev_version TAG=vX.Y.Z` to set `__version__` to
+      `X.Y.Z.post0.dev0` (CI can invoke this same target on tag push)
+* [ ] Commit
