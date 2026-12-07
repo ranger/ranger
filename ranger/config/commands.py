@@ -800,14 +800,14 @@ class trash(Command):
     escape_macros_for_shell = True
 
     def execute(self):
-        import shlex
         from functools import partial
+        from ranger.ext.shell_escape import shell_split
 
         def is_directory_with_files(path):
             return os.path.isdir(path) and not os.path.islink(path) and len(os.listdir(path)) > 0
 
         if self.rest(1):
-            file_names = shlex.split(self.rest(1))
+            file_names = shell_split(self.rest(1))
             files = self.fm.get_filesystem_objects(file_names)
             if files is None:
                 return
@@ -948,10 +948,10 @@ class console(Command):
                 pass
         elif self.arg(1)[0:2] == '-s':
             command = self.rest(3)
-            sentinel = self.arg(2)
-            pos = command.find(sentinel)
+            separator = self.arg(2)
+            pos = command.find(separator)
             if pos != -1:
-                command = command.replace(sentinel, '', 1)
+                command = command.replace(separator, '', 1)
                 position = pos
         self.fm.open_console(command, position=position)
 

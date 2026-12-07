@@ -439,7 +439,7 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
         """
         groups = {}
         for path in paths:
-            abspath = os.path.abspath(os.path.expanduser(path))
+            abspath = os.path.abspath(path)
             dirname, basename = os.path.split(abspath)
             groups.setdefault(dirname, set()).add(basename)
         return groups
@@ -455,11 +455,12 @@ class FM(Actions,  # pylint: disable=too-many-instance-attributes
         groups = self.group_paths_by_dirname(paths)
         for dirname, basenames in groups.items():
             directory = self.fm.get_directory(dirname)
-            directory.load_content_if_outdated()
-            for entry in directory.files_all:
-                if entry.basename in basenames:
-                    result.append(entry)
-                    basenames.remove(entry.basename)
+            directory.load_content_if_outdated(schedule=False)
+            if directory.files_all:
+                for entry in directory.files_all:
+                    if entry.basename in basenames:
+                        result.append(entry)
+                        basenames.remove(entry.basename)
             if basenames != set():
                 # Abort the operation with an error message if there are entries
                 # that weren't found.

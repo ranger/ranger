@@ -1,9 +1,12 @@
 # This file is part of ranger, the console file manager.
 # License: GNU GPL version 3, see the file "AUTHORS" for details.
 
-"""Functions to escape metacharacters of arguments for shell commands."""
+"""Functions to escape and split arguments for shell commands."""
 
 from __future__ import (absolute_import, division, print_function)
+
+import os
+import shlex
 
 
 META_CHARS = (' ', "'", '"', '`', '&', '|', ';', '#',
@@ -28,3 +31,26 @@ def shell_escape(arg):
     for key, value in META_DICT.items():
         arg = arg.replace(key, value)
     return arg
+
+
+def shell_split(string):
+    """Splits a shell-like argument string, expanding unquoted leading tildes."""
+    lex = shlex.shlex(string, posix=True)
+    lex.whitespace_split = True
+    lex.commenters = ''
+    result = []
+    while True:
+        start = lex.instream.tell()
+        token = lex.get_token()
+        if token is None:
+            break
+        # Expand '~' only if its tilde-prefix (up to '/') was completely unquoted.
+        raw = string[start:lex.instream.tell()].lstrip(lex.whitespace)
+        tilde_prefix = raw.split('/', 1)[0]
+        if (
+            tilde_prefix.startswith('~')
+            and not any(char in tilde_prefix for char in lex.quotes + lex.escape)
+        ):
+            token = os.path.expanduser(token)
+        result.append(token)
+    return result
