@@ -381,7 +381,15 @@ def parse_arguments():
     return args
 
 
-COMMANDS_EXCLUDE = ['settings', 'notify']
+# Attributes of Actions which are helpers, not user commands, and
+# therefore must not be exposed on the command line
+COMMANDS_EXCLUDE = [
+    'settings', 'notify',
+    'fm_set', 'settings_set',
+    'get_macros', 'substitute_macros',
+    'get_preview', 'read_text_file', 'sha512_encode',
+    'get_tab_list',
+]
 
 
 def load_settings(  # pylint: disable=too-many-locals,too-many-branches,too-many-statements
