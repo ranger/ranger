@@ -71,7 +71,7 @@ class zoxide(Command):  # pylint: disable=invalid-name
         if res.returncode == 0 and res.stdout.strip():
             self.fm.cd(res.stdout.strip())
         else:
-            self.fm.notify("zoxide: no match found for {}".format(" ".join(query)), bad=True)
+            self.fm.notify("zoxide: no match found for {0}".format(" ".join(query)), bad=True)
 
     def tab(self, _tabnum):
         if not shutil.which("zoxide"):
@@ -85,7 +85,7 @@ class zoxide(Command):  # pylint: disable=invalid-name
             return None
 
         paths = res.stdout.strip().splitlines()
-        return ("{} {}".format(self.args[0], path) for path in paths)
+        return ("{0} {1}".format(self.args[0], path) for path in paths)
 
 
 class zoxide_interactive(Command):  # pylint: disable=invalid-name
