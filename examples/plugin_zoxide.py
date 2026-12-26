@@ -19,11 +19,13 @@ Optional keybindings for your rc.conf:
     map gz zoxi
 """
 
+from __future__ import (absolute_import, division, print_function)
+
 import shutil
 import subprocess
 
-import ranger.api
-from ranger.api.commands import Command
+import ranger.api  # pylint: disable=import-error
+from ranger.api.commands import Command  # pylint: disable=import-error
 
 old_hook_init = ranger.api.hook_init
 
@@ -69,7 +71,7 @@ class zoxide(Command):  # pylint: disable=invalid-name
         if res.returncode == 0 and res.stdout.strip():
             self.fm.cd(res.stdout.strip())
         else:
-            self.fm.notify(f"zoxide: no match found for {' '.join(query)}", bad=True)
+            self.fm.notify("zoxide: no match found for {}".format(" ".join(query)), bad=True)
 
     def tab(self, _tabnum):
         if not shutil.which("zoxide"):
@@ -83,7 +85,7 @@ class zoxide(Command):  # pylint: disable=invalid-name
             return None
 
         paths = res.stdout.strip().splitlines()
-        return (f"{self.args[0]} {path}" for path in paths)
+        return ("{} {}".format(self.args[0], path) for path in paths)
 
 
 class zoxide_interactive(Command):  # pylint: disable=invalid-name
